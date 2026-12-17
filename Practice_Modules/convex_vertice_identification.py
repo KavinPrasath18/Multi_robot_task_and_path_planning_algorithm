@@ -42,7 +42,7 @@ def vertice_identification(polygon):
         else:
             concave.append(v2)
     
-    return convex,concave
+    return convex
 polygon = [
     (0, 0),
     (4, 0),

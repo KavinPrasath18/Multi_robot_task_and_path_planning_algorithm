@@ -29,46 +29,63 @@ Output: Global path P_path of the robot (or empty set if no path is found)
    4.5. Recompute O_in = CheckIntersect(L(p, p_v), O).
 
 """ 
+from tools import cross,line_intersects,vertice_identification,vertex_visbility # noqa: F401, I001
 
-from tools import cross,line_intersects
+def OVS_Planner(robot,goal,obstacles):
+
+    current_pos = robot # P
+    goal_pos = goal     # Pv
+
+    robot_path = [current_pos]
+
+    obstacle_in = [] # list[list - contains vertices of each obstacle]
+
+    # Optimal Obstacles
+    for obstacle in obstacles:
+        n = len(obstacle)
+        
+        for vertice in range(n):  
+            
+            vertice1 = obstacle[vertice]
+            vertice2 = obstacle[(vertice+1)%n]
+                
+            if obstacle not in obstacle_in and  line_intersects(robot,goal,vertice1,vertice2):
+                obstacle_in.append(obstacle)
+                
+    
+
+    convex_vertices = [] # list[list - contains optimal vertices (convex vertices) of the poplygon]
+    
+    
+    for i in obstacle_in:
+        convex_vertices.append(vertice_identification(i))
+    
+    # visible vertices :
+    print(convex_vertices)
+    optimal_vertices = vertex_visbility(convex_vertices,current_pos,obstacle_in)
+    
+    print(type(optimal_vertices))
+    print(optimal_vertices)
+    
+    
+    
+
 
 robot = (0, 0)      # Robot Position 
 goal = (12, 20)     # Goal Position 
 
 obstacles = [
-    [(2, 1), (5, 1), (5, 4), (2, 4)],
+        [(2, 1), (5, 1), (5, 4), (2, 4)],
 
-    [(8, 2), (16, 4), (12, 10), (6, 6)],
+        [(8, 2), (16, 4), (12, 10), (6, 6)],
 
-    [(4, 8), (8, 10), (4, 14)],
+        [(4, 8), (8, 10), (4, 14)],
 
-    [(16, 8), (20, 10), (16, 14)],
+        [(16, 8), (20, 10), (16, 14)],
 
-    [(8, 14), (10, 14), (10, 12), (14, 16)],
+        [(8, 14), (10, 14), (10, 12), (14, 16)],
 
-    [(4, 18), (10, 18), (6, 22), (2, 22)],
-]
+        [(4, 18), (10, 18), (6, 22), (2, 22)],
+    ]
 
-
-current_pos = robot # P
-goal_pos = goal     # Pv
-
-robot_path = [current_pos]
-
-obstacle_in = []
-
-
-for obstacle in obstacles:
-    n = len(obstacle)
-    
-    for vertice in range(n):  
-        
-        vertice1 = obstacle[vertice]
-        vertice2 = obstacle[(vertice+1)%n]
-            
-        if line_intersects(robot,goal,vertice1,vertice2):
-            obstacle_in.append(obstacle)
-            
-
-
-
+OVS_Planner(robot,goal,obstacles)
